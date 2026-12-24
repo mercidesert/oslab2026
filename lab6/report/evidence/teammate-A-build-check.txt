@@ -1,0 +1,16 @@
+== tool versions ==
+riscv64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+GNU Make 4.4.1
+
+== compile sched.o and proc.o directly ==
++ cc kern/schedule/sched.c
++ cc kern/process/proc.c
+
+== compile trap.o with temporary exception_handler declaration for prior-lab backfill ==
++ cc kern/trap/trap.c
+
+== generated objects ==
+-rw-r--r-- 1 leocean leocean 36360 Dec 18 00:40 obj/kern/process/proc.o
+-rw-r--r-- 1 leocean leocean 57384 Dec 18 00:40 obj/kern/schedule/sched.o
+-rw-r--r-- 1 leocean leocean 62224 Dec 18 00:40 obj/kern/trap/trap.o
+COMPILE CHECK PASSED

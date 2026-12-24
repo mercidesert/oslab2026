@@ -1,0 +1,15 @@
+{
+  "scope": "Windows host-side integration checks only",
+  "official_RR_test": "PASS",
+  "official_Stride_test": "PASS",
+  "RR_3000_selections": [1000, 1000, 1000],
+  "Stride_1500_selections": [100, 200, 300, 400, 500],
+  "queue_model_operations": 5000,
+  "stride_invalid_call_assertions": 3,
+  "actual_framework_both_policies": "PASS",
+  "build_policy_selection": "PASS",
+  "C_syntax_files": 47,
+  "course_injection": "PASS",
+  "course_tests_unchanged": true,
+  "target_build_or_QEMU_run_in_host_checks": "not performed"
+}

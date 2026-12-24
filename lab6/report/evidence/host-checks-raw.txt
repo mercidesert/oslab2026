@@ -1,0 +1,278 @@
+$ gcc -std=gnu99 -O2 -Wall -Wextra -Werror -fno-builtin -nostdinc -D__riscv_xlen=64 -IC:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -DLAB6_USE_STRIDE=0 C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers_host.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\tools\test_lab6.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c -o C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-0.exe
+
+exit=0
+
+$ C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-0.exe
+sched class: RR_scheduler
+[Test RR Scheduler] PASS
+PASS: empty queue, selection without removal, time-slice boundaries and remainder
+PASS: FIFO, middle removal, node reuse, 3000 selections with equal shares
+PASS: 5000 model-checked mixed enqueue/dequeue operations
+PASS: all RR host checks completed
+[Test Stride Scheduler] PASS
+Stride shares: 100 200 300 400 500
+PASS: actual Stride 1500 selections match 1:2:3:4:5
+PASS: actual Stride empty queue, wrap boundary, priority 0/max and tick
+PASS: actual framework + RR_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: actual framework + stride_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: integrated host scheduler checks
+
+exit=0
+
+$ gcc -std=gnu99 -O2 -Wall -Wextra -Werror -fno-builtin -nostdinc -D__riscv_xlen=64 -IC:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -DLAB6_USE_STRIDE=1 C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers_host.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\tools\test_lab6.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched.c C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c -o C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-1.exe
+
+exit=0
+
+$ C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-1.exe
+sched class: stride_scheduler
+[Test RR Scheduler] PASS
+PASS: empty queue, selection without removal, time-slice boundaries and remainder
+PASS: FIFO, middle removal, node reuse, 3000 selections with equal shares
+PASS: 5000 model-checked mixed enqueue/dequeue operations
+PASS: all RR host checks completed
+[Test Stride Scheduler] PASS
+Stride shares: 100 200 300 400 500
+PASS: actual Stride 1500 selections match 1:2:3:4:5
+PASS: actual Stride empty queue, wrap boundary, priority 0/max and tick
+PASS: actual framework + RR_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: actual framework + stride_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: integrated host scheduler checks
+
+exit=0
+
+$ C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-1.exe duplicate
+PANIC C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c:38: assertion failed: proc->rq == NULL
+
+exit=99
+
+$ C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-1.exe wrong_queue
+PANIC C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c:56: assertion failed: proc->rq == rq
+
+exit=99
+
+$ C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\schedulers-1.exe double_remove
+PANIC C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c:56: assertion failed: proc->rq == rq
+
+exit=99
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug\kdebug.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug\kmonitor.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug\panic.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver\clock.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver\console.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver\dtb.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver\intr.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver\picirq.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init\init.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs\readline.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs\stdio.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\default_pmm.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c: In function '__slob_free_pages':
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:92:29: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+   92 |         free_pages(kva2page((void *)kva), 1 << order);  /* GCC14+：整数转指针必须显式 */
+      |                             ^
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c: In function 'slob_alloc':
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:111:51: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  111 |                         aligned = (slob_t *)ALIGN((unsigned long)cur, align);
+      |                                                   ^
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:54:30: note: in definition of macro 'ALIGN'
+   54 | #define ALIGN(addr, size) (((addr) + (size) - 1) & (~((size) - 1)))
+      |                              ^~~~
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:111:35: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+  111 |                         aligned = (slob_t *)ALIGN((unsigned long)cur, align);
+      |                                   ^
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c: In function 'kfree':
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:274:15: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  274 |         if (!((unsigned long)block & (PAGE_SIZE - 1)))
+      |               ^
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:284:51: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  284 |                                 __slob_free_pages((unsigned long)block, bb->order);
+      |                                                   ^
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c: In function 'ksize':
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\kmalloc.c:304:15: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  304 |         if (!((unsigned long)block & (PAGE_SIZE - 1)))
+      |               ^
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\pmm.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm\vmm.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process\proc.c
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process\proc.c: In function 'init_main':
+C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process\proc.c:866:1: warning: no return statement in function returning non-void [-Wreturn-type]
+  866 | }
+      | ^
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\default_sched_stride.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule\sched.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall\syscall.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap\trap.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs\hash.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs\printfmt.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs\rand.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\init -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\debug -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\driver -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\trap -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\mm -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\sync -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\fs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\process -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\schedule -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\kern\syscall C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs\string.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\badarg.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\badsegment.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\divzero.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\exit.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\faultread.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\faultreadkernel.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\forktest.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\forktree.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\hello.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs\panic.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs\stdio.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs\syscall.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs\ulib.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs\umain.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\matrix.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\pgdir.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\priority.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\softint.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\spin.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\testbss.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\waitkill.c
+
+exit=0
+
+$ gcc -std=gnu99 -fsyntax-only -fno-builtin -nostdinc -Wall -Werror=implicit-function-declaration -D__riscv=1 -D__riscv_xlen=64 -DTEST=priority -DTESTSTART=_binary_obj___user_priority_out_start -DTESTSIZE=_binary_obj___user_priority_out_size -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\libs -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\include -IC:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\libs C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\user\yield.c
+
+exit=0
+
+$ C:\Users\momo\AppData\Local\Programs\Python\Python313\python.exe C:\Users\momo\Desktop\系统软件基础作业-G7\lab6\code\tools\inject.py C:\Users\momo\Desktop\系统软件基础作业-G7\oslab_read\lab6_ab_merge\checks\injection-cekvgrri\code
+lab6 injection complete
+
+exit=0

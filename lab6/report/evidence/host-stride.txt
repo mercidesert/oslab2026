@@ -1,0 +1,13 @@
+sched class: stride_scheduler
+[Test RR Scheduler] PASS
+PASS: empty queue, selection without removal, time-slice boundaries and remainder
+PASS: FIFO, middle removal, node reuse, 3000 selections with equal shares
+PASS: 5000 model-checked mixed enqueue/dequeue operations
+PASS: all RR host checks completed
+[Test Stride Scheduler] PASS
+Stride shares: 100 200 300 400 500
+PASS: actual Stride 1500 selections match 1:2:3:4:5
+PASS: actual Stride empty queue, wrap boundary, priority 0/max and tick
+PASS: actual framework + RR_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: actual framework + stride_scheduler wake/block/exit/idle/tick/self-selection/interrupt restore
+PASS: integrated host scheduler checks
