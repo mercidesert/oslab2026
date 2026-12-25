@@ -1,167 +1,341 @@
-# 操作系统实验六：调度器
+# 实验报告
 
-## 1. 组员与工作内容
+## 实验基本信息
 
-| 成员 | 学号 | 负责内容 |
-|---|---:|---|
-| 李思翰 | 2512163 | 调度框架、PCB 调度字段初始化、时钟中断接入、调度流程分析 |
-| 刘婕 | 2512130 | Round Robin（RR）调度类、两种策略构建切换、集成与本报告 |
-| 郭睿彤 | 2512436 | Stride 调度类、斜堆比较与比例份额分析 |
+| 项目 | 内容 |
+|---|---|
+| 实验名称 | Lab 6：进程调度 |
+| 小组成员 | 2512163-李思翰、2512130-刘婕、2512436-郭睿彤 |
+| 完成日期 | 2026-12-24 |
 
-本次把三部分放入同一份 Lab6 工程。内核默认选择 `stride_scheduler`；执行 `make SCHED=rr ...` 可以切换为 `RR_scheduler`。两种类都参与链接，课程提供的测试分别直接检查两者。
+### 小组分工
 
-## 2. 实验目标与总体结构
+| 成员 | 负责的练习/模块 |
+|---|---|
+| 2512163-李思翰 | 功能模块一：调度框架准备、PCB 调度字段初始化、时钟中断更新和框架理解 |
+| 2512130-刘婕 | 功能模块二：Round Robin 调度算法 |
+| 2512436-郭睿彤 | 功能模块三：Stride Scheduling 调度算法 |
 
-Lab5 的进程调度以遍历进程链表为主。Lab6 把“如何选择下一个进程”抽象成 `struct sched_class`，调度框架负责进程状态和上下文切换，调度类负责就绪队列、选取和时间片计数。当前提供 RR 和 Stride 两种实现。
+实验报告由三位成员分别提供本人模块的实现说明、最终提示词和测试记录，再由刘婕整理章节、检查术语并整理验证截图。
 
-### 2.1 初始化与运行流程
+---
 
-1. `alloc_proc()` 清零 PCB，初始化普通链表以及 Lab6 队列字段；新进程的默认优先级为 1。
-2. `sched_init()` 选择活动策略并初始化唯一的 `run_queue`。
-3. 新进程唤醒时，`wakeup_proc()` 设置 `PROC_RUNNABLE`，然后将非当前进程加入活动队列。
-4. `schedule()` 在关中断的临界区内清除当前进程的 `need_resched`；如果当前进程仍可运行，就把它重新入队；然后取出一个候选项并从队列移除。队列为空时运行 `idleproc`。
-5. 时钟中断重新安排下一次时钟事件、累计 `ticks`，并调用活动调度类的 `proc_tick()`。时间片耗尽时只设置 `need_resched`；真正的切换由中断返回路径调用 `schedule()` 完成。
+## 一、实验目的
+
+本实验在前序实验的进程和中断机制上学习操作系统调度器，并完成两种调度策略。
+
+1. 理解调度框架如何通过 `sched_class` 把通用调度流程与具体策略分开。
+2. 完成 PCB 调度字段初始化、时钟节拍接入和通用 `schedule()` 流程。
+3. 实现 RR 与 Stride，观察时间片轮转及进程优先级对 CPU 份额的影响。
+
+---
+
+## 二、实验环境
+
+### 实验运行环境
+
+| 项目 | 环境 |
+|---|---|
+| 目标系统 | RISC-V 64 位 ucore |
+| 运行环境 | Ubuntu 虚拟机、QEMU `virt` 机器 |
+| 编译和构建 | `riscv64-unknown-elf-gcc`、GNU Make |
+| 调试/运行 | `qemu-system-riscv64` |
+| 主机侧代码检查 | Windows、MinGW GCC |
+
+### AI 编程工具
+
+| 成员 | AI 编程工具 | 底层模型 | 备注 |
+|---|---|---|---|
+| 2512163-李思翰 | Codex | GPT-6.3-astra | 用于模块一代码与分析 |
+| 2512130-刘婕 | Codex | GPT-6.3-astra | 用于 RR 实现、测试分析和报告整理 |
+| 2512436-郭睿彤 | Codex | GPT-6.3-astra | 用于 Stride 实现与分析 |
+
+---
+
+## 三、实验整体逻辑分析
+
+### 3.1 本章节的逻辑主线
+
+Lab 6 的主线是把“选择下一个进程”的过程从固定策略改成可替换的调度框架。Lab 5 通过遍历全局进程链查找可运行进程；Lab 6 维护独立的运行队列，并由当前调度类实现队列操作和候选选择。RR 用双向链表按先后次序轮转；Stride 用斜堆按累计 stride 选择进程。
+
+一次调度的过程是：时钟中断更新节拍并通知当前调度类；时间片耗尽时设置 `need_resched`；框架在临界区内把仍可运行的当前进程重新入队，取出候选进程并从队列移除；队列为空时运行 `idleproc`，否则在需要时切换上下文。具体队列结构和选择规则由 RR 或 Stride 提供。
+
+### 3.2 功能的逐步实现
+
+1. 在 `alloc_proc()` 中为新 PCB 初始化队列归属、链表节点、时间片和 Stride 字段，保证加入调度器前状态有效。
+2. 在 `interrupt_handler()` 中保留已有中断分派，并把时钟节拍交给 `sched_class_proc_tick()`。
+3. 在 `schedule()` 中实现临界区、当前进程重新入队、候选选择、统一出队、idle 回退和上下文切换。
+4. 实现 RR：队尾入队、队首选择、时间片耗尽后请求重调度。
+5. 实现 Stride：用斜堆选择累计 stride 较小的进程，按优先级更新其 stride。
+
+### 3.3 调度框架理解
+
+`struct sched_class` 用函数指针表达策略接口。框架在初始化、唤醒、选择进程和时钟节拍到来时调用这些接口，因此通用代码不需要知道当前使用 RR 还是 Stride。
+
+| 成员 | 作用 | 调用时机 |
+|---|---|---|
+| `name` | 标识当前调度类 | `sched_init()` 初始化时 |
+| `init` | 初始化对应队列 | 选择调度类后 |
+| `enqueue` | 将可运行进程放入策略队列 | 唤醒进程或当前进程仍可运行时 |
+| `dequeue` | 将选中的进程移出策略队列 | `pick_next()` 返回候选后 |
+| `pick_next` | 返回下一候选进程 | `schedule()` 选择进程时 |
+| `proc_tick` | 消耗时间片并提出重调度请求 | 时钟中断处理当前普通进程时 |
+
+Lab 5 中没有独立 `run_queue`；`schedule()` 扫描全局 `proc_list`。Lab 6 的 `run_queue` 同时有 `run_list` 和 `lab6_run_pool`，因为 RR 与 Stride 使用不同的数据结构；活动调度类只操作自己对应的部分。`proc_num` 和 `max_time_slice` 是两种策略都需要的队列信息。
+
+Lab 6 的相关初始化顺序为 `pmm_init()`、`vmm_init()`、`sched_init()`、`proc_init()`、`clock_init()`、`intr_enable()`。`sched_init()` 在 `proc_init()` 前运行，以便进程创建、唤醒时已有初始化好的调度类和运行队列；时钟设置完成后才打开中断。Lab 5 的 `wakeup_proc()` 主要改变进程状态并清除等待标记；Lab 6 还需把被唤醒的非当前进程加入活动调度类的队列，当前进程和 idle 不重复入队。
 
 ```mermaid
 flowchart TD
-    A[时钟中断] --> B[更新时钟并计数]
-    B --> C[调度类 proc_tick]
-    C --> D{need_resched?}
-    D -- 否 --> E[返回当前进程]
-    D -- 是 --> F[schedule 临界区]
-    F --> G[当前可运行则入队]
-    G --> H[pick_next 后 dequeue]
-    H --> I{候选进程存在?}
-    I -- 否 --> J[idleproc]
-    I -- 是 --> K[proc_run]
+    A[时钟中断] --> B[更新时钟并调用 proc_tick]
+    B --> C{need_resched}
+    C -- 否 --> D[继续当前进程]
+    C -- 是 --> E[schedule 临界区]
+    E --> F[当前进程仍可运行则入队]
+    F --> G[pick_next 后统一 dequeue]
+    G --> H{候选是否为空}
+    H -- 是 --> I[idleproc]
+    H -- 否 --> J[必要时 proc_run]
 ```
 
-硬件异常入口保存 `sepc`、状态等控制信息；入口汇编软件保存通用寄存器到 trapframe。C 级时钟处理器由此进入内核调度流程。不要把通用寄存器保存误说成由硬件自动完成。
+切换策略时，`sched_init()` 将 `sched_class` 设为 `default_sched_class`（RR）或 `stride_sched_class`（Stride），然后调用该类的 `init()`。`schedule()`、唤醒流程和时钟入口保持使用统一接口。
 
-### 2.2 调度框架接口
+---
 
-| 接口 | 调度类职责 | 框架职责 |
-|---|---|---|
-| `init(rq)` | 初始化自身队列和参数 | `sched_init()` 选择策略并调用一次 |
-| `enqueue(rq, proc)` | 加入就绪队列 | 唤醒非当前进程；把仍可运行的旧进程放回队列 |
-| `dequeue(rq, proc)` | 移除指定进程 | 取到候选项后统一移除，保证队列计数一致 |
-| `pick_next(rq)` | 返回当前最应运行的进程 | 空队列时回退到 `idleproc` |
-| `proc_tick(rq, proc)` | 更新时间片并提出重调度请求 | 时钟中断调用；不在此处直接切换上下文 |
+## 四、实验内容与实现
 
-`pick_next()` 本身不移除进程。Stride 在选中根节点后会增加它的 stride，因此框架必须紧接着调用 `dequeue()`，在下一次堆操作前把该节点从堆中拿出。`schedule()` 满足这一约定。
+### 功能模块一：调度器框架准备、代码更新与理解
 
-## 3. 模块一：进程字段、时钟与通用调度（李思翰）
+**负责人：** 2512163-李思翰
 
-### 3.1 `alloc_proc()` 初始化
+#### 模块功能描述
 
-PCB 先整体清零，再初始化 Lab5 已有字段和 Lab6 队列字段。整体清零很重要：A 交付片段只清了名字数组的前 15 字节，而且没有初始化 `list_link`、`hash_link`；直接替换会破坏进程链表和哈希表约定。因此合并时保留了原有完整初始化，并补上：
+本模块为两种调度算法提供公共运行流程：初始化 PCB 调度字段，在时钟中断中转发节拍，并实现 `schedule()` 的队列与上下文切换顺序。
+
+**需要实现/修改的函数：**
 
 ```c
-proc->rq = NULL;
-list_init(&proc->run_link);
-proc->time_slice = 0;
-skew_heap_init(&proc->lab6_run_pool);
-proc->lab6_stride = 0;
-proc->lab6_priority = 1;
+static struct proc_struct *alloc_proc(void);
+void interrupt_handler(struct trapframe *tf);
+void schedule(void);
 ```
 
-`rq == NULL` 表示尚未进入运行队列；`run_link` 供 RR 双向链表使用；`lab6_run_pool` 供 Stride 斜堆使用；stride 初值 0，优先级初值 1，避免除零。`time_slice` 设为 0，让首次入队按队列最大时间片补齐。
+`alloc_proc()` 在保留既有 PCB 初始化的基础上设置 `rq=NULL`、初始化 `run_link` 和 `lab6_run_pool`、令 `time_slice=0`、`lab6_stride=0`、`lab6_priority=1`。`interrupt_handler()` 在时钟分支安排下一次时钟事件、增加 `ticks`，并在 `current` 有效时调用 `sched_class_proc_tick(current)`。`schedule()` 在中断保护下先清除 `need_resched`，仅将 `PROC_RUNNABLE` 当前进程重新入队，再选择和统一移除候选者；队列为空时使用 idle，只有候选不同于当前进程时才调用 `proc_run()`。
 
-### 3.2 时钟中断
+#### 最终提示词
 
-`IRQ_S_TIMER` 分支安排下一次时钟事件并增加 `ticks`。存在当前进程时调用 `sched_class_proc_tick(current)`。该函数对普通进程调用活动调度类，对 idle 设置 `need_resched`。中断处理只标记是否需要调度，不在计时函数中手工调用 `proc_run()`。
+**任务一：`alloc_proc()`**
 
-### 3.3 `schedule()` 与中断状态
+[PROMPT]
 
-调度前用 `local_intr_save()` 保存并关闭中断，调度完成后用 `local_intr_restore()` 恢复原状态。若当前进程仍为 `PROC_RUNNABLE`，先重新入队；睡眠或僵尸进程不再入队。选中项先 dequeue，再由 `proc_run()` 切换。选择当前进程时不做多余切换。
+请在 `kern/process/proc.c` 的 `//lab6 function1-1 YOUR CODE update alloc_proc` 处更新 `static struct proc_struct *alloc_proc(void)`，保留 Lab4/Lab5 的字段初始化并补齐 Lab6 调度字段。只输出该函数代码。
 
-## 4. 模块二：Round Robin（刘婕）
+[RELY]
 
-RR 在循环双向链表尾部插入普通就绪进程，选择链表头部的最老进程。每个进程按固定时间片运行，时间片耗尽后请求调度；它再次被选中时恢复完整时间片。阻塞或退出的进程不会由 `schedule()` 重新入队。
+PCB 包含 `rq`、`run_link`、`time_slice`、`lab6_run_pool`、`lab6_stride`、`lab6_priority`；可使用已有内存、清零、链表和斜堆初始化接口。
 
-| 函数 | 关键行为 |
-|---|---|
-| `RR_init` | 初始化空链表、`proc_num=0`、`max_time_slice=MAX_TIME_SLICE` 和空斜堆根 |
-| `RR_enqueue` | 检查进程不在队列中；修复非正或超限时间片；插入队尾并更新 `rq` 与计数 |
-| `RR_dequeue` | 检查进程属于该队列；用 `list_del_init()` 摘链并复位节点；清除 `rq`、计数减一 |
-| `RR_pick_next` | 返回队首但不移除；空队列返回 `NULL` |
-| `RR_proc_tick` | 正时间片减一；到 0 后设置 `need_resched`，不自行切换 |
+[GUARANTEE]
 
-边界处理包括空队列、时间片 0、超出最大值、部分消耗后重新入队、重复入队/重复删除和队列计数。代码不依赖 mock PCB 是否设置 `PROC_RUNNABLE`，进程状态由调度框架管理。
+不删除既有 PCB 初始化，不改头文件或其他函数，不提前入队，也不将新进程设为 `PROC_RUNNABLE`。
 
-课程配置 `MAX_TIME_SLICE=5`。在该课程 QEMU 的时钟配置下，时钟中断间隔约 10 ms，因此名义时间片约 50 ms。此值取决于课程配置，不应推广成所有 RISC-V 系统固定的时间片长度。
+[SPECIFICATION]
 
-## 5. 模块三：Stride（郭睿彤）
+分配失败返回 `NULL`。成功时令 `rq=NULL`、`run_link` 自环、`time_slice=0`、斜堆节点为空、`lab6_stride=0`、`lab6_priority=1`，其余既有字段保持正确初值。
 
-Stride 使用斜堆保存可运行进程，以虚拟运行步长 `lab6_stride` 最小的进程作为根。优先级越高，每轮增加的步长越小，因此长期获得的 CPU 份额越大。
+**任务二：`interrupt_handler()`**
 
-| 函数 | 关键行为 |
-|---|---|
-| `stride_init` | 清空堆和计数，设置最大时间片 |
-| `stride_enqueue` | 检查未入队、堆节点已初始化为空；修复无效时间片；插入斜堆并更新队列归属/计数 |
-| `stride_dequeue` | 检查队列归属和计数；移除指定堆节点、重新初始化节点、清除归属并减计数 |
-| `stride_pick_next` | 空堆返回 `NULL`；取根 PCB；按优先级增加其 stride 后返回，等待框架立即 dequeue |
-| `stride_proc_tick` | 与 RR 相同地减少时间片并在耗尽时提出重调度请求 |
+[PROMPT]
 
-比较器用无符号差值处理 32 位回绕：差为 0 时相等；差小于半范围时认为第一个值较大，否则较小。这个序关系要求所有仍在比较的虚拟时间值处在小于 `2^31` 的同一范围内。当前实现将最大步长限制为 `0x7fffffff`，避免单次加步长达到或超过半范围；这不等价于对任意长期运行、任意新进程加入都提供无条件的回绕公平性保证。
+请在 `kern/trap/trap.c` 的 `//lab6 function1-2 YOUR CODE update interrupt_handler` 处更新 `void interrupt_handler(struct trapframe *tf)`，把时钟节拍交给 Lab6 调度框架。只输出该函数代码。
 
-零优先级按 1 处理，保证除数非零；步长若因整除结果为 0，则设为 1，保证 stride 仍向前推进。对固定优先级 `1:2:3:4:5` 的 CPU 密集负载，期望长期运行次数近似按该比例分配。实际输出受测量时长、时间片边界和进程启动/退出开销影响。
+[RELY]
 
-## 6. 策略切换和运行命令
+已有 `IRQ_S_TIMER`、`IRQ_S_SOFT`、`clock_set_next_event()`、`ticks`、`current` 和 `sched_class_proc_tick()`。框架和调度类负责时间片和重调度。
 
-默认策略为 Stride。选择策略后，Makefile 的策略标记会使 `sched.o` 在 RR/Stride 切换时重编译，避免沿用上一次策略的对象文件。
+[GUARANTEE]
+
+保留其他中断分支；不在此函数直接递减时间片、调用 `schedule()` 或 `proc_run()`；不修改公开接口。
+
+[SPECIFICATION]
+
+解码 `cause` 后，在时钟分支重设下一次时钟事件、递增 `ticks`，仅当 `current != NULL` 时调用 `sched_class_proc_tick(current)`。移除会触发 `DEBUG_GRADE` EOT panic、打断 priority 测试的周期 `print_ticks()` 调用。
+
+**任务三：`schedule()`**
+
+[PROMPT]
+
+请在 `kern/schedule/sched.c` 实现通用 `void schedule(void)`，使用现有调度类封装函数和 `proc_run()`。本函数只实现框架流程，不实现 RR 或 Stride 算法。
+
+[RELY]
+
+已有 `current`、`idleproc`、`sched_class_enqueue()`、`sched_class_dequeue()`、`sched_class_pick_next()`。`pick_next()` 只返回候选者；框架负责统一出队。中断状态使用 `local_intr_save()` / `local_intr_restore()` 保存恢复。
+
+[GUARANTEE]
+
+不修改 `sched_init()`、`wakeup_proc()`、调度类接口和上下文切换函数；睡眠、僵尸及 idle 不进入普通运行队列。
+
+[SPECIFICATION]
+
+在临界区内清除当前 `need_resched`；当前进程仅在 `PROC_RUNNABLE` 时重新入队；调用一次 `pick_next()`，非空时调用一次 `dequeue()`，空时回退到 `idleproc`；递增 `next->runs`，仅在 `next != current` 时调用 `proc_run(next)`，最后恢复中断状态。
+
+#### 实现迭代过程
+
+本模块按 PCB、时钟中断、调度流程三个任务分别设计提示词，并结合实际结构体和课程测试逐项核对。时钟分支增加 `current != NULL` 检查，避免内核启动早期访问空指针；时间片逻辑只转发给当前调度类；保留软中断和未知中断分支。调度行为的主机侧检查覆盖 `RUNNABLE`、`SLEEPING`、`ZOMBIE`、idle、再次选择当前进程、中断状态恢复和唤醒流程，记录为 12 组场景全部通过。`sched.o`、`proc.o` 和带临时前向声明的 `trap.o` 通过交叉编译检查。
+
+### 功能模块二：Round Robin 调度算法
+
+**负责人：** 2512130-刘婕
+
+#### 模块功能描述
+
+RR 使用循环双向链表保存等待运行的进程。入队时插入队尾，选择时返回队首，时间片耗尽时设置 `need_resched`，由通用框架负责再次调度。
+
+**需要实现/修改的函数：**
+
+```c
+static void RR_init(struct run_queue *rq);
+static void RR_enqueue(struct run_queue *rq, struct proc_struct *proc);
+static void RR_dequeue(struct run_queue *rq, struct proc_struct *proc);
+static struct proc_struct *RR_pick_next(struct run_queue *rq);
+static void RR_proc_tick(struct run_queue *rq, struct proc_struct *proc);
+```
+
+`RR_init()` 初始化链表、计数和最大时间片。`RR_enqueue()` 检查成员关系，修正无效时间片并从队尾入队。有效剩余时间片会保留。`RR_dequeue()` 验证队列归属，摘除并重置节点，清除 `proc->rq` 并递减计数。`RR_pick_next()` 只读取队首，不修改队列；空队列返回 `NULL`。`RR_proc_tick()` 递减正时间片，耗尽后设置 `need_resched`，不直接切换。
+
+#### 与 Lab 5 的函数差异
+
+Lab 5 的 `schedule()` 扫描 `proc_list`，按进程状态找下一个可运行进程；Lab 6 的 `schedule()` 通过 `sched_class` 先把当前仍可运行进程入队，再调用 `pick_next()` 和 `dequeue()`。这一变化让同一套框架能使用不同策略。若只沿用 Lab 5 的链表扫描，RR 队列和 Stride 斜堆中的顺序都不会被使用；若唤醒流程只改进程状态而未入队，调度器也无法从策略队列中选到该进程。
+
+#### 最终提示词
+
+[PROMPT]
+
+请在 `kern/schedule/default_sched.c` 的 Lab6 代码位置实现 RR 调度类的五个函数，并定义名称为 `RR_scheduler` 的 `default_sched_class`。只实现 RR 算法，不修改调度框架或 Stride 文件。
+
+[RELY]
+
+使用课程的 `struct run_queue`、`struct proc_struct`、`MAX_TIME_SLICE` 以及 `list_init()`、`list_add_before()`、`list_del_init()`、`list_next()`、`list_empty()`、`le2proc()` 和 `assert()`。框架在临界区内更新队列，并在选中候选者后负责调用一次 `dequeue()`。
+
+[GUARANTEE]
+
+保持五个函数签名和课程 ABI。`pick_next()` 只读候选，不移除节点；算法不调用 `schedule()` 或 `proc_run()`。维护 `run_link`、`rq` 和 `proc_num` 一致，不要求测试 PCB 预先设置为 `PROC_RUNNABLE`。
+
+[SPECIFICATION]
+
+初始化空链表、零计数、最大时间片和空堆根。入队从队尾插入；时间片小于等于 0 或超过最大值时重置为最大值，否则保留剩余值；拒绝重复入队。出队验证归属，摘除并重置节点，清空 `rq` 并减计数；错误队列删除和重复删除应被拒绝。选择时空队列返回 `NULL`，非空返回队首。tick 只递减正时间片并在耗尽时设置 `need_resched`。验证空队列、FIFO、中间节点删除和重入、时间片边界和轮转。
+
+#### 实现迭代过程
+
+课程 RR 测试会直接初始化独立的 `run_queue`，所以 `RR_init()` 必须自行设置 `max_time_slice=MAX_TIME_SLICE`，不能依赖外层 `sched_init()` 预先赋值。宿主侧检查覆盖负数、0、1、5、6 等时间片边界；有效剩余时间片保留，非法值重置为最大值。实际 RR 接口检查通过，三个等权进程进行 3000 次选择时各被选择 1000 次；5000 次混合入队、出队操作与队列模型一致。重入和非法删除测试也按预期通过。
+
+#### 拓展思考
+
+要让 RR 支持优先级，提示词需先说明优先级如何影响调度。若采用多级队列，应明确每级内部按 RR 轮转、跨级选择规则、时间片配置、优先级变更时的队列迁移、唤醒进程的插入位置和防止低优先级进程饥饿的策略，并为这些行为指定测试。当前 RR 使用单一队列，不含每 CPU 队列、跨核唤醒或负载均衡；`local_intr_save()` 只能保护本 hart，不能单独保证多核并发安全。多核扩展还需定义锁、进程迁移、重调度通知及并发测试。
+
+### 功能模块三：Stride Scheduling 调度算法
+
+**负责人：** 2512436-郭睿彤
+
+#### 模块功能描述
+
+Stride 使用斜堆保存可运行进程，以累计 `lab6_stride` 较小的进程为下一候选。每次选中后，按 `BIG_STRIDE / lab6_priority` 增加其 stride；优先级越高，步长越小，长期获得的 CPU 份额越大。
+
+**需要实现/修改的函数：**
+
+```c
+static int proc_stride_comp_f(void *a, void *b);
+static void stride_init(struct run_queue *rq);
+static void stride_enqueue(struct run_queue *rq, struct proc_struct *proc);
+static void stride_dequeue(struct run_queue *rq, struct proc_struct *proc);
+static struct proc_struct *stride_pick_next(struct run_queue *rq);
+static void stride_proc_tick(struct run_queue *rq, struct proc_struct *proc);
+```
+
+`stride_init()` 初始化空堆和队列参数。`stride_enqueue()`、`stride_dequeue()` 更新堆根、节点状态、队列归属与计数。`stride_pick_next()` 取堆根并更新 stride，框架紧接着将该进程出队；更新键值后到出队前不能再操作堆。`stride_proc_tick()` 与 RR 一样处理时间片耗尽。
+
+若所有进程的累计 stride 在足够长时间内接近，则进程 (i) 的运行次数 (n_i) 乘以步长 (BIG\_STRIDE / p_i) 大致相等：
+
+\[
+n_i\frac{BIG\_STRIDE}{p_i}\approx K
+\quad\Longrightarrow\quad n_i\propto p_i.
+\]
+
+因此优先级比例为 `1:2:3:4:5` 的持续负载，其运行次数长期近似按此比例分配。有限运行时间、整数除法、同键选择顺序及启动和退出开销会造成偏差。优先级 0 按 1 处理；计算得到的步长至少为 1。比较器使用无符号差值判断 32 位回绕，前提是待比较的累计 stride 实际跨度小于 `2^31`；这项比较方法不保证任意长期跨度下仍可全序比较。
+
+#### 最终提示词
+
+[PROMPT]
+
+请在 `kern/schedule/default_sched_stride.c` 的 `//lab6 function3 YOUR CODE` 处实现 Stride 比较器、初始化、入队、出队、选择和 tick 六个函数，并定义名称为 `stride_scheduler` 的 `stride_sched_class`。只修改该文件的 Lab6 实现。
+
+[RELY]
+
+使用课程的 `struct run_queue`、`struct proc_struct`、`skew_heap_init()`、`skew_heap_insert()`、`skew_heap_remove()`、`le2proc()` 和 `assert()`。比较函数的返回方向应按 `skew_heap.h` 的实际约定核对。
+
+[GUARANTEE]
+
+保持函数签名和公共结构不变。堆操作后写回根指针，并维护 PCB 节点、`rq` 和 `proc_num`。`pick_next()` 空队列返回 `NULL`；非空取根、更新 stride 后返回，随后由框架立即 dequeue。不在算法内部切换进程。
+
+[SPECIFICATION]
+
+每次选中进程后按 `BIG_STRIDE / priority` 增加 stride；优先级 0 按 1 处理，步长至少为 1。使用无符号算术处理 32 位回绕，比较器返回堆接口要求的 -1、0 或 1，并说明半区间比较的跨度前提。tick 递减正时间片，耗尽时设置 `need_resched`。测试空队列、队列归属和节点复用、时间片、优先级边界、回绕及不同优先级进程的运行比例。
+
+#### 实现迭代过程
+
+提交记录显示 Stride 文件以课程斜堆接口和 PCB 字段实现，使用 `-std=gnu11 -Wall -Wextra -Werror` 编译。宿主测试包括优先级 1 至 5 的五个进程运行 1500 次，实际计数为 `100, 200, 300, 400, 500`，并检查空队列、时间片耗尽和 32 位回绕。该结果是 B 提供的宿主侧测试，不是 QEMU 运行计数。
+
+### Challenge
+
+本组未实现 Challenge 1（FIFO、SJF 等其他调度算法）或 Challenge 2（CFS）。本报告覆盖课程三个必做功能模块。
+
+---
+
+## 五、测试与验证
+
+### 课程评分
+
+RR 和 Stride 的 `make grade` 结果均为 `Total Score: 60/60`。课程评分程序检查 RR Scheduler、Stride Scheduler 和 priority 输出。Stride 策略评分截图如下；报告按模板保留一张 `make grade` 结果图。
+
+![Stride 策略 make grade 结果](./images/stride-grade.png)
+
+本次截图中评分结果为 60/60。截图上方另有自动化脚本对独立 `make qemu` 的超时提示，该交互式目标并非自动退出测试；该提示不属于 `make grade` 评分结果。课程评分通过 `make grade` 内部启动 QEMU 完成。
+
+### `make qemu` 运行说明
+
+直接执行 `make qemu` 前，需要先选择一个用户测试程序并构建，例如：
 
 ```sh
-# 在 Lab6/code 目录运行
 make clean
-make SCHED=rr grade
-
-make clean
-make SCHED=stride grade
+make SCHED=stride build-hello
+make SCHED=stride qemu
 ```
 
-课程评分脚本会自行构建并启动 QEMU。独立的 `make qemu` 是交互式目标，guest 完成用户程序后可能继续运行在 idle；手动观察时按 `Ctrl+A` 后按 `x` 退出，不应把它当作会自行结束的自动化检查。`priority` 用户程序打印各工作进程的运行计数；课程 grade 检查规定输出，不检查这些计数是否符合 `1:2:3:4:5`。
+`build-hello` 会给 `proc.c` 提供 `TESTSTART`、`TESTSIZE` 等测试程序定义。若清理后直接执行 `make qemu`，内核链接会因这两个符号未定义而失败。`user/testbss.c` 中越界访问对应内存异常测试，编译器给出的数组边界 warning 是该测试源码触发的预期警告。
 
-## 7. 验证记录与证据边界
+本次 QEMU 运行使用 Stride 调度器执行 `hello`，输出 `sched class: stride_scheduler`、`hello pass.` 和 `init check memory pass.`：
 
-### 7.1 已完成的本地检查
+![Stride 调度器下的 QEMU hello 运行结果](./images/qemu-hello-stride.png)
 
-本地集成检查以工程中的真实 PCB、调度头文件、`skew_heap.h`、RR/Stride 实现、A 的 `sched.c`、课程 `tools/test_lab6.c` 为被测对象；测试宿主机为 Windows MinGW GCC。仅对中断开关和 `proc_run()` 做了平台替身，没有模拟或声称执行 RISC-V 指令。
+### 已有模块测试记录
 
-- 官方 RR 与 Stride 调度器接口测试均通过。
-- RR：空队列、队首选择、时间片边界和剩余片处理、FIFO、中间删除、节点复用；3000 次选择三进程各 1000 次；5000 次混合队列模型操作通过。
-- Stride：1500 次选择计数为 `100, 200, 300, 400, 500`；空队列、32 位回绕边界、优先级 0/最大值、时间片耗尽通过。
-- 用真实 `sched.c` 分别选择两种策略，覆盖唤醒、阻塞、退出、idle 回退、tick、自身再次被选中和中断状态恢复。
-- Stride 重复入队、错队列删除、重复删除三种非法操作都触发断言。
-- 47 个 C 文件通过本地 GCC 语法检查；课程注入脚本对干净副本运行成功；课程测试文件及关键头文件保持原样。
-- GNU Make dry-run 对 RR/Stride 两种配置均成功，分别展开为 `LAB6_USE_STRIDE=0/1`；这只验证构建规则，不代表目标文件已编译。
+- 模块一：RISC-V 交叉编译记录中 `sched.o`、`proc.o` 通过；`trap.o` 在临时验证副本中补充前向声明后通过。真实 `sched.c` 的主机侧框架检查覆盖 12 组场景，记录结果全部通过。
+- 模块二：课程 RR 接口测试通过；宿主侧边界、队列顺序、节点重用和轮转检查通过。宿主测试与目标 QEMU 测试分别记录，不互相替代。
+- 模块三：B 提供的斜堆宿主测试通过，1500 次选择计数为 `100, 200, 300, 400, 500`。
 
-组合检查摘要和逐条输出见 [`evidence/host-checks.md`](evidence/host-checks.md)。A 同学另提供的记录包含调度对象交叉编译和 12 个宿主机框架场景通过；B 同学另提供的记录包含 Stride 宿主机比例计数通过。这些记录保留在 `evidence/teammate-A-*.txt` 和 [`evidence/teammate-B.md`](evidence/teammate-B.md)，作为队友交付的测试记录引用。
+---
 
-### 7.2 课程虚拟机评分结果
+## 六、实验总结与收获
 
-用户在课程 Linux 虚拟机中分别运行了 RR 和 Stride 的 `make grade`。两种策略均为 `Total Score: 60/60`；RR Scheduler、Stride Scheduler 和 priority 输出检查均为 OK。评分脚本内部启动 QEMU 并检查输出。
+### 对操作系统的理解
 
-RR 策略评分截图：
+1. **调度机制与策略分离。** `sched_class` 把初始化、入队、出队、候选选择和时钟处理定义为统一接口；RR 与 Stride 分别实现策略，框架流程无需按算法分支。
+2. **就绪队列和进程管理链表用途不同。** `proc_list` 用于管理系统全部进程；RR 的 `run_list` 和 Stride 的斜堆仅保存等待 CPU 的候选进程。运行队列数据结构不能代替全局进程关系。
+3. **时间片、抢占请求和上下文切换是三个步骤。** 时钟中断传递 tick，调度类更新时间片并设置 `need_resched`，框架随后选择下一个进程并通过 `proc_run()` 切换。设置标志本身不会完成切换。
+4. **RR 与 Stride 的分配依据不同。** RR 按队列顺序轮流运行；Stride 根据优先级调整虚拟运行步长，从而分配不同的长期 CPU 份额。
+5. **运行队列更新需要保持不变量。** 入队和出队必须同步维护节点、`rq` 归属和 `proc_num`。断言可以发现重复操作和错误归属，但不能代替调度框架的临界区保护。
 
-![RR 策略课程评分结果](images/rr-grade.png)
+OS 原理中重要但本实验没有实现的内容包括多核负载均衡、每 CPU 运行队列与跨核唤醒、实时任务截止期调度、优先级继承和完整的 CFS。
 
-Stride 策略评分截图：
+### AI 协作开发的经验
 
-![Stride 策略课程评分结果](images/stride-grade.png)
-
-截图中的脚本还额外调用了独立的 `make qemu`，并在 30 秒后终止该交互式目标；由于它没有按“自动退出的命令”设计，旧验证脚本把该超时和后续标记缺失误报成失败。这些 `FAILED: rr-hello` / `stride-hello` 行属于旧脚本的独立启动检查，不能覆盖后面明确显示的两次 `make grade` 60/60。现已移除这项错误的自动化判据；更新后的脚本只运行两种策略的课程 grade，并保留完整日志。
-
-课程 grade 验证了调度器测试和 priority 程序的规定输出，但不检查 `1:2:3:4:5` 的实际运行计数比例。截图里没有显示 `priority` 各进程的数值计数，因此本报告只记录 60/60，不把理论比例写成虚拟机实测结果。
-
-## 8. 合并时修正与保持的内容
-
-- 合并 A 的 `alloc_proc()` 时保留全结构清零及 `list_link`、`hash_link` 初始化，避免只套用片段导致 PCB 链接状态未初始化；再加入 A 的六项 Lab6 字段。
-- 保留 A 的 schedule 和时钟中断接入；去掉会在长时间优先级实验中 panic 的调试用定时退出条件。
-- 保留 B 的斜堆实现并将其和 RR 一起纳入链接；调整策略配置为可由 `SCHED=rr|stride` 切换。
-- 保留 Lab6 原始头文件、评分测试和注入逻辑。没有改写课程评分程序。
-- 合并后的实际源代码及可重复的验证脚本在 `code/`；A/B 原始说明和提示词分别归档，不把队友记录改写成自己的虚拟机结果。
-
-## 9. 理解与适用范围
-
-RR 实现简单、公平地轮转，交互响应取决于时间片大小；Stride 通过虚拟运行步长按优先级分配长期份额，但要正确维护斜堆和比较器回绕约定。两种策略都由单一全局运行队列驱动，本实验没有实现多核每 CPU 队列、负载均衡、实时期限保证或优先级继承。报告中的宿主机检查能发现队列和接口错误，但不能替代最终 RISC-V 构建及 QEMU 评分验证。
+提示词先列出实际函数签名、可用字段和接口边界，再写清楚前置条件、后置条件、状态不变量和边界测试，有助于让生成代码贴合课程框架。检查不能只停留在编译：需要用课程接口测试核对队列状态，并把主机检查、QEMU 运行和 `make grade` 的结论分开记录。出现 `TESTSTART`、`TESTSIZE` 链接错误时，应先检查是否通过 `build-<测试程序>` 生成了对应测试符号，而不是直接改动内核代码。
