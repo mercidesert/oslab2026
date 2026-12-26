@@ -122,3 +122,63 @@ void test_lab6_stride_scheduler(void)
     lab6_pass("Stride Scheduler");
 }
 
+void test_lab6_extended_schedulers(void)
+{
+    struct run_queue rq;
+    struct proc_struct a, b;
+    struct sched_class *classes[] = { &fifo_sched_class, &sjf_sched_class, &cfs_sched_class };
+    const char *names[] = { "FIFO Scheduler", "SJF Scheduler", "CFS Scheduler" };
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        memset(&rq, 0, sizeof(rq));
+        memset(&a, 0, sizeof(a));
+        memset(&b, 0, sizeof(b));
+        list_init(&a.run_link);
+        list_init(&b.run_link);
+        a.lab6_priority = 1;
+        b.lab6_priority = 2;
+        classes[i]->init(&rq);
+
+        if (i == 1) {
+            a.lab6_burst_estimate = 8;
+            b.lab6_burst_estimate = 2;
+        }
+        if (i == 2) {
+            a.lab6_vruntime = 20;
+            a.lab6_vruntime_initialized = 1;
+            b.lab6_vruntime = 10;
+            b.lab6_vruntime_initialized = 1;
+        }
+        classes[i]->enqueue(&rq, &a);
+        classes[i]->enqueue(&rq, &b);
+        assert(rq.proc_num == 2);
+        assert(classes[i]->pick_next(&rq) == (i == 0 ? &a : &b));
+
+        if (i == 0) {
+            classes[i]->dequeue(&rq, &a);
+            assert(classes[i]->pick_next(&rq) == &b);
+            classes[i]->dequeue(&rq, &b);
+        } else {
+            struct proc_struct *first = classes[i]->pick_next(&rq);
+            classes[i]->dequeue(&rq, first);
+            classes[i]->dequeue(&rq, first == &a ? &b : &a);
+        }
+        assert(rq.proc_num == 0 && classes[i]->pick_next(&rq) == NULL);
+        lab6_pass(names[i]);
+    }
+
+    memset(&rq, 0, sizeof(rq));
+    memset(&a, 0, sizeof(a));
+    list_init(&a.run_link);
+    a.lab6_priority = 1;
+    cfs_sched_class.init(&rq);
+    cfs_sched_class.enqueue(&rq, &a);
+    assert(cfs_sched_class.pick_next(&rq) == &a);
+    cfs_sched_class.dequeue(&rq, &a);
+    a.time_slice = 1;
+    a.need_resched = 0;
+    cfs_sched_class.proc_tick(&rq, &a);
+    assert(a.need_resched == 1 && a.lab6_vruntime > 0);
+}
+

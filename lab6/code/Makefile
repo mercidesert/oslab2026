@@ -39,14 +39,20 @@ CFLAGS	+= -fno-stack-protector -ffunction-sections -fdata-sections
 CFLAGS	+= -g
 CTYPE	:= c S
 
-# lab6 integration 2512130: make SCHED=rr/stride build-priority.
+# Select the boot scheduler. RR and Stride remain course-required policies.
 SCHED ?= stride
 ifeq ($(SCHED),stride)
-CFLAGS += -DLAB6_USE_STRIDE=1
+CFLAGS += -DLAB6_SCHED=2
 else ifeq ($(SCHED),rr)
-CFLAGS += -DLAB6_USE_STRIDE=0
+CFLAGS += -DLAB6_SCHED=1
+else ifeq ($(SCHED),fifo)
+CFLAGS += -DLAB6_SCHED=3
+else ifeq ($(SCHED),sjf)
+CFLAGS += -DLAB6_SCHED=4
+else ifeq ($(SCHED),cfs)
+CFLAGS += -DLAB6_SCHED=5
 else
-$(error SCHED must be rr or stride)
+$(error SCHED must be rr, stride, fifo, sjf, or cfs)
 endif
 
 LD      := $(GCCPREFIX)ld
@@ -74,7 +80,7 @@ BINDIR	:= bin
 SCHED_CONFIG := $(OBJDIR)/.sched-$(SCHED)
 $(SCHED_CONFIG):
 	$(V)$(MKDIR) $(OBJDIR)
-	$(V)$(RM) $(OBJDIR)/.sched-rr $(OBJDIR)/.sched-stride
+	$(V)$(RM) $(OBJDIR)/.sched-rr $(OBJDIR)/.sched-stride $(OBJDIR)/.sched-fifo $(OBJDIR)/.sched-sjf $(OBJDIR)/.sched-cfs
 	$(V)echo $(SCHED) > $@
 
 $(OBJDIR)/kern/schedule/sched.o: $(SCHED_CONFIG)
@@ -235,7 +241,7 @@ TARGETS: $(TARGETS)
 QEMUOPTS = -machine virt -bios default -device loader,file=$(UCOREIMG),addr=0x80200000
 
 .PHONY: qemu spike
-qemu: $(UCOREIMG) $(SWAPIMG) $(SFSIMG)
+qemu: build-hello
 #	$(V)$(QEMU) -kernel $(UCOREIMG) -nographic
 	$(V)$(QEMU) \
 		-machine virt \
@@ -295,6 +301,17 @@ grade:
 
 touch:
 	$(V)$(foreach f,$(TOUCH_FILES),$(TOUCH) $(f))
+
+.PHONY: host-test policy-bench
+HOST_SCHED_TEST := /tmp/lab6-host-sched-test
+host-test:
+	$(HOSTCC) -std=c11 -O2 -Wall -Wextra -Werror -I tools/host_sched_stubs \
+		kern/schedule/basic_sched.c kern/schedule/cfs_sched.c tools/host_sched_test.c -o $(HOST_SCHED_TEST)
+	$(HOST_SCHED_TEST)
+	$(RM) $(HOST_SCHED_TEST)
+
+policy-bench:
+	python3 tools/sched_policy_bench.py
 
 print-%:
 	@echo $($(shell echo $(patsubst print-%,%,$@) | $(TR) [a-z] [A-Z]))

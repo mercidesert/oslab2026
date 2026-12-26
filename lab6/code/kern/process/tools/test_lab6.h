@@ -3,5 +3,6 @@
 
 void test_lab6_rr_scheduler(void);
 void test_lab6_stride_scheduler(void);
+void test_lab6_extended_schedulers(void);
 
 #endif

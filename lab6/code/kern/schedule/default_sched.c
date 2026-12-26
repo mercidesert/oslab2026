@@ -15,6 +15,7 @@ RR_init(struct run_queue *rq)
     rq->proc_num = 0;
     rq->max_time_slice = MAX_TIME_SLICE;
     rq->lab6_run_pool = NULL;
+    rq->min_vruntime = 0;
 }
 
 static void

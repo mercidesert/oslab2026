@@ -1,7 +1,5 @@
 # Lab6 最终提示词
 
-本文件按课程要求的四段式结构整理三个功能模块中实际使用的最终提示词。每段均包含 `[PROMPT]`、`[RELY]`、`[GUARANTEE]`、`[SPECIFICATION]`。
-
 ## 功能模块一：调度器框架准备与更新
 
 负责人：李思翰（2512163）
@@ -99,3 +97,40 @@
 [SPECIFICATION]
 
 初始化空斜堆和队列计数，并设置最大时间片。入队校验进程尚未在队列中，修复无效时间片后插入斜堆；出队删除指定节点并重置节点状态。每次选中进程后按 `BIG_STRIDE / priority` 增加 stride；优先级 0 按 1 处理，步长最小为 1。使用无符号算术处理 32 位回绕，比较器返回堆接口要求的 -1、0 或 1；说明并遵守半区间比较成立的前提。时钟 tick 递减正时间片，耗尽时置 `need_resched`。验证空队列、节点维护、时间片、边界优先级、回绕及 `priority.c` 中不同优先级进程的运行比例。
+
+
+## Challenge 1：FIFO 与 SJF 调度器
+
+[PROMPT]
+
+你是熟悉本仓库 RISC-V ucore Lab6 调度框架的内核开发者。请新增 kern/schedule/basic_sched.c，实现 fifo_sched_class 和 sjf_sched_class，并在构建配置中支持 SCHED=fifo 与 SCHED=sjf。实现 FIFO 先来先服务和按历史 CPU burst 估计的 SJF；将 PCB 所需字段加入 proc_struct 并在 alloc_proc() 初始化；保持课程已有 RR、Stride 类和 make grade 检查可用。新增内核接口测试并提供可复现的定量 workload 比较。
+
+[RELY]
+
+使用现有 struct sched_class、struct run_queue、struct proc_struct、链表操作和 MAX_TIME_SLICE。框架在 schedule() 中入队当前仍可运行进程，调用 pick_next() 后统一 dequeue()；时钟中断调用类的 proc_tick()。现有构建使用 Makefile 选择调度类，课程 grade 注入测试会直接调用 RR 和 Stride 类。
+
+[GUARANTEE]
+
+保留 RR、Stride 的外部接口与行为，不改动 schedule()、wakeup_proc() 的通用调度语义。所有类都只维护自己的队列状态，不直接调用 schedule() 或 proc_run()；入队、出队后 run_link、rq 和 proc_num 保持一致，空队列返回 NULL。新增代码必须能通过主机侧接口测试，并能由 RISC-V 工具链构建。
+
+[SPECIFICATION]
+
+FIFO 使用链表尾插、队首选择，运行中的任务不因 tick 抢占；SJF 以 lab6_burst_estimate 排序，同值按 FIFO，记录运行 tick，并在重新入队时按 (3 * old_estimate + observed_burst) / 4 更新估计，按 MAX_TIME_SLICE 边界重选。新增 lab6_burst_estimate 和 lab6_burst_ticks 并初始化。测试至少覆盖 FIFO 顺序、SJF 最短估计选择、空队列和计数恢复；固定 workload 比较平均响应、等待和周转时间，列明任务到达时刻、burst 长度及 RR 时间片。
+
+## Challenge 2：CFS 风格调度器
+
+[PROMPT]
+
+你是熟悉 Linux CFS 基本思想及本仓库 RISC-V ucore Lab6 的内核开发者。请新增 kern/schedule/cfs_sched.c，实现并导出 cfs_sched_class，增加 SCHED=cfs 构建选择。该实现面向本实验单核调度框架，使用虚拟运行时间选择任务，并按进程优先级分配 CPU 服务。
+
+[RELY]
+
+使用 struct sched_class 的 init/enqueue/dequeue/pick_next/proc_tick 五个接口、struct run_queue、struct proc_struct、run_link、rq、proc_num、lab6_priority、need_resched 及现有链表 API。schedule() 在切换前将仍可运行的当前进程重新入队，并在选中后统一出队；timer tick 由 sched_class_proc_tick() 转入当前类。优先级越大表示 CPU 权重越大。
+
+[GUARANTEE]
+
+不更改 RR、Stride、FIFO、SJF 的行为及通用调度框架接口。新进程从运行队列的 min_vruntime 开始，已初始化进程保留自己的虚拟运行时间；队列按虚拟运行时间升序排列，维护链表、rq 和计数一致。优先级 0 按 1 处理；空队列返回 NULL；不在调度类内部切换进程。
+
+[SPECIFICATION]
+
+实现 CFS 风格单核策略：每 tick 将 lab6_vruntime 增加 max(1, 1024 / priority)；选择虚拟运行时间最小的可运行任务；使用 20 tick 目标延迟按 priority / total_weight 分配时间片，最少 1 tick，耗尽后设置 need_resched。通过 min_vruntime 让新任务从当前队列进度附近加入。测试至少验证空/非空队列、选择最小 vruntime、tick 重调度及两个持续运行任务优先级 1:2 时的长期服务比例。报告应说明这是对 Linux CFS 核心思想的 Lab6 适配，不宣称包含 Linux 的全部特性。

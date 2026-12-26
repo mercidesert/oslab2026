@@ -48,20 +48,28 @@ void sched_class_proc_tick(struct proc_struct *proc)
 
 static struct run_queue __rq;
 
-/* lab6 integration 2512130: both algorithms remain linked for course tests.
- * Makefile selects the active policy; Stride is the default final build. */
-#ifndef LAB6_USE_STRIDE
-#define LAB6_USE_STRIDE 1
+/* The course grading tests call RR and Stride directly; SCHED selects the
+ * policy used by the booted kernel. */
+#ifndef LAB6_SCHED
+#define LAB6_SCHED 2
 #endif
 
 void sched_init(void)
 {
     list_init(&timer_list);
 
-#if LAB6_USE_STRIDE
-    sched_class = &stride_sched_class;
-#else
+#if LAB6_SCHED == 1
     sched_class = &default_sched_class;
+#elif LAB6_SCHED == 2
+    sched_class = &stride_sched_class;
+#elif LAB6_SCHED == 3
+    sched_class = &fifo_sched_class;
+#elif LAB6_SCHED == 4
+    sched_class = &sjf_sched_class;
+#elif LAB6_SCHED == 5
+    sched_class = &cfs_sched_class;
+#else
+#error "LAB6_SCHED must be 1 (rr), 2 (stride), 3 (fifo), 4 (sjf), or 5 (cfs)"
 #endif
 
     rq = &__rq;

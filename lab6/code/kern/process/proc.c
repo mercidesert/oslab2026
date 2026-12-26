@@ -120,6 +120,10 @@ alloc_proc(void)
         skew_heap_init(&proc->lab6_run_pool);
         proc->lab6_stride = 0;
         proc->lab6_priority = 1;
+        proc->lab6_vruntime = 0;
+        proc->lab6_vruntime_initialized = 0;
+        proc->lab6_burst_estimate = MAX_TIME_SLICE;
+        proc->lab6_burst_ticks = 0;
     }
     return proc;
 }
@@ -839,7 +843,11 @@ static int kernel_execve(const char *name, unsigned char *binary, size_t size)
 static int user_main(void *arg)
 {
     (void)arg;
+#ifdef TEST
     KERNEL_EXECVE2(TEST, TESTSTART, TESTSIZE);
+#else
+    KERNEL_EXECVE(hello);
+#endif
     panic("user_main: exec returned\n");
 }
 
